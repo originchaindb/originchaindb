@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix="originchaindb-install-") as temporary:
         [
             "node",
             "-e",
-            "const {Client,BatchWriteError}=require('@originchain/sdk');const db=new Client({url:'https://example.invalid',token:'test'});for(const name of ['writeBatches','pages','scan'])if(typeof db.rows[name]!=='function')throw Error(name);if(!BatchWriteError)throw Error('missing error type');",
+            "const {Client,BatchWriteError}=require('originchaindb');const db=new Client({url:'https://example.invalid',token:'test'});for(const name of ['writeBatches','pages','scan'])if(typeof db.rows[name]!=='function')throw Error(name);if(!BatchWriteError)throw Error('missing error type');",
         ],
         app,
     )

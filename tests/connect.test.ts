@@ -275,7 +275,7 @@ describe("old environment names: read for one release, with a one-time warning",
     expect(messages[0]).toMatch(/OC_BASE_URL and OC_TENANT are deprecated .* Set OC_URL to your database's address from Connect\./);
     expect(messages[1]).toMatch(/OC_BEARER is deprecated .* Set OC_TOKEN to an access token from Access tokens\./);
     for (const message of messages) {
-      expect(message).toMatch(/^@originchain\/sdk: /);
+      expect(message).toMatch(/^originchaindb: /);
       for (const value of Object.values(OLD)) expect(message).not.toContain(value);
     }
   });
@@ -289,8 +289,8 @@ describe("old environment names: read for one release, with a one-time warning",
     expect(new Headers(calls[0]!.init.headers).get("authorization")).toBe(`Bearer ${TOKEN}`);
     const messages = warn.mock.calls.map((args: unknown[]) => String(args[0]));
     expect(messages).toEqual([
-      "@originchain/sdk: OC_URL is set, so OC_BASE_URL and OC_TENANT are ignored. OC_URL is the database's whole address; remove the old names.",
-      "@originchain/sdk: OC_TOKEN is set, so OC_BEARER is ignored; remove it.",
+      "originchaindb: OC_URL is set, so OC_BASE_URL and OC_TENANT are ignored. OC_URL is the database's whole address; remove the old names.",
+      "originchaindb: OC_TOKEN is set, so OC_BEARER is ignored; remove it.",
     ]);
   });
 

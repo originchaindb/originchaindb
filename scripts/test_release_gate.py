@@ -11,7 +11,7 @@ from release_gate import validate
 from verify_release_artifact import verify
 
 
-PACKAGE = {"name": "@originchain/sdk", "version": "0.8.0-rc.1",
+PACKAGE = {"name": "originchaindb", "version": "0.8.0-rc.1",
            "repository": {"url": "git+https://github.com/originchaindb/originchaindb.git"}}
 
 

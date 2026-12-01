@@ -1,5 +1,5 @@
 // Compile from a fresh consumer against the installed archive declarations.
-import { OriginChainClient, OriginChainAdminClient, type SqlDelete, type SqlResp, type SqlSelect } from "@originchain/sdk";
+import { OriginChainClient, OriginChainAdminClient, type SqlDelete, type SqlResp, type SqlSelect } from "originchaindb";
 
 const legacySelect: SqlSelect = { kind: "select", rows: [] };
 const emptyTypedSelect: SqlSelect = {
@@ -59,9 +59,9 @@ void connect;
 
 // The removed service must not remain in the installed declaration surface.
 // @ts-expect-error Removed public response type.
-import type { AskResponse } from "@originchain/sdk";
+import type { AskResponse } from "originchaindb";
 // @ts-expect-error Removed public request type.
-import type { AskRequest } from "@originchain/sdk";
+import type { AskRequest } from "originchaindb";
 function removed(client: OriginChainClient, admin: OriginChainAdminClient): void {
   // @ts-expect-error Removed database method.
   void client.ask;

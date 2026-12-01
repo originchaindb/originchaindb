@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.1 — unreleased
 
+- The npm package is now `originchaindb` (it was `@originchain/sdk`). Change
+  imports and `require` calls from `@originchain/sdk` to `originchaindb`.
 - Handwritten language-native clients around the shared database contract.
 - Connect using `OC_URL` and `OC_TOKEN`.
 - Consistent SQL, schema, row, vector, full-text and graph namespaces.

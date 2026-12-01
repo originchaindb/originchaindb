@@ -1,4 +1,4 @@
-import { Client, mapRows } from "@originchain/sdk";
+import { Client, mapRows } from "originchaindb";
 
 const db = Client.fromEnv({
   // Replace with your application's current credential cache when needed.

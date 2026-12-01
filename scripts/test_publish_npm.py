@@ -18,12 +18,12 @@ class PublishTests(unittest.TestCase):
 
     @patch("publish_npm.registry_hash", return_value="abc")
     def test_identical_existing_archive_resumes(self, mocked):
-        self.assertTrue(check_existing({"name": "@originchain/sdk", "version": "0.7.0-rc.6"}, "abc", "0.7.0-rc.6"))
+        self.assertTrue(check_existing({"name": "originchaindb", "version": "0.7.0-rc.6"}, "abc", "0.7.0-rc.6"))
 
     @patch("publish_npm.registry_hash", return_value="different")
     def test_existing_version_conflict_rejected(self, mocked):
         with self.assertRaises(ValueError):
-            check_existing({"name": "@originchain/sdk", "version": "0.7.0-rc.6"}, "abc", "0.7.0-rc.6")
+            check_existing({"name": "originchaindb", "version": "0.7.0-rc.6"}, "abc", "0.7.0-rc.6")
 
     def test_wrong_registry_metadata_rejected(self):
         with self.assertRaises(ValueError):
@@ -38,7 +38,7 @@ class PublishTests(unittest.TestCase):
             target = Path(directory) / "release-dist" / "sdk.tgz"
             target.parent.mkdir()
             with tarfile.open(target, "w:gz") as packed:
-                data = json.dumps({"name": "@originchain/sdk", "version": "0.7.0-rc.6"}).encode()
+                data = json.dumps({"name": "originchaindb", "version": "0.7.0-rc.6"}).encode()
                 member = tarfile.TarInfo("package/package.json")
                 member.size = len(data)
                 packed.addfile(member, io.BytesIO(data))
@@ -57,10 +57,10 @@ class PublishTests(unittest.TestCase):
             metadata = json.loads(result.stdout)
             self.assertIsInstance(metadata, dict)
             # npm 11.6 returns the report directly; npm 11.21 keys it by name.
-            if set(metadata) == {"@originchain/sdk"}:
-                metadata = metadata["@originchain/sdk"]
+            if set(metadata) == {"originchaindb"}:
+                metadata = metadata["originchaindb"]
             self.assertIsInstance(metadata, dict)
-            self.assertEqual(metadata["name"], "@originchain/sdk")
+            self.assertEqual(metadata["name"], "originchaindb")
             self.assertEqual(metadata["version"], "0.7.0-rc.6")
 
 

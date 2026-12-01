@@ -99,7 +99,7 @@ announced in a verified release. Confirm its registry coordinate and provenance
 first. Until then, use the source instructions in the README.
 
 ```sh
-npm install --save-exact @originchain/sdk@RELEASED_VERSION
+npm install --save-exact originchaindb@RELEASED_VERSION
 ```
 
 Commit your application's dependency lockfile and review its resolved version.

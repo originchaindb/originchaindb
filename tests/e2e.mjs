@@ -1,4 +1,4 @@
-// Live end-to-end smoke for @originchain/sdk against a real engine.
+// Live end-to-end smoke for originchaindb against a real engine.
 // Not a vitest spec (no .test/.spec suffix) — run explicitly: `node tests/e2e.mjs`
 // after `npm run build`. Guarded: exits 0 without running when OC_BASE is unset
 // (e.g. a fork PR without secrets) so it never fails a credential-less build.
@@ -8,7 +8,7 @@
 //
 // Graph uses a self-relation FK (the real engine model): the edge runs from a
 // row's PK to the value in from_col.
-import * as sdk from "@originchain/sdk";
+import * as sdk from "originchaindb";
 
 if (process.env.OC_REQUIRE_LIVE === "1") {
   for (const name of ["OC_BASE", "OC_BEARER", "OC_TENANT"]) {
@@ -134,7 +134,7 @@ await step("query metrics and idle latency", async () => {
 await step("sql SELECT 1", () => oc.sql("SELECT 1"));
 await step("invalid SQL (want-fail)", () => oc.sql("SELECT FROM WHERE"), true);
 
-console.log(`\n=== TYPESCRIPT SDK ${sdk.VERSION || "@originchain/sdk"} E2E (ns=${NS}) ===`);
+console.log(`\n=== TYPESCRIPT SDK ${sdk.VERSION || "originchaindb"} E2E (ns=${NS}) ===`);
 let np = 0;
 for (const [n, ok, d] of results) { console.log(`${ok ? "PASS" : "FAIL"}  ${n.padEnd(26)} ${d}`); np += ok; }
 console.log(`=== ${np}/${results.length} passed ===`);

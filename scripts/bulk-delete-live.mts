@@ -1,5 +1,5 @@
 // Compiled against the installed archive before exercising real synthetic rows.
-import { OriginChainClient, type SqlDelete } from "@originchain/sdk";
+import { OriginChainClient, type SqlDelete } from "originchaindb";
 declare const process: { env: Record<string, string | undefined>; exitCode?: number };
 
 async function main() {

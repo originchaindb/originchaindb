@@ -6,11 +6,13 @@ for these operations, with native TypeScript and JavaScript types and convention
 
 [![CI](https://github.com/originchaindb/originchaindb/actions/workflows/ci.yml/badge.svg)](https://github.com/originchaindb/originchaindb/actions/workflows/ci.yml)
 
-**Requirements:** Node.js 18+ at runtime; Node.js 24+ to build this checkout; modern browsers. **Package:** `@originchain/sdk`.
+**Requirements:** Node.js 18+ at runtime; Node.js 24+ to build this checkout; modern browsers. **Package:** `originchaindb`.
 
 > This README describes the **1.0.0-rc.1 source candidate**. It has not been
-> published to package registries. Follow the source installation below; an older
-> registry package may expose a different API.
+> published to package registries. Follow the source installation below. The
+> `originchaindb` 0.1.x releases on npm are an older generated client with a
+> different API, and the npm package `@originchain/sdk` is the previous name of
+> this SDK; neither matches this README.
 
 [Install](#installation) | [Connect](#connect-and-run-your-first-query) |
 [Examples](#product-catalog-example) | [Results](#understanding-sql-results) |
@@ -31,11 +33,11 @@ npm pack --ignore-scripts
 From your application directory, install the resulting tarball. Replace the path:
 
 ```sh
-npm install /absolute/path/to/originchaindb/originchain-sdk-1.0.0-rc.1.tgz
+npm install /absolute/path/to/originchaindb/originchaindb-1.0.0-rc.1.tgz
 ```
 
 The package includes TypeScript declarations and both ESM and CommonJS exports.
-For CommonJS, use `const { Client } = require("@originchain/sdk")`.
+For CommonJS, use `const { Client } = require("originchaindb")`.
 
 Pin a reviewed source commit in your application or build process. See the
 [changelog](CHANGELOG.md) before updating.
@@ -71,7 +73,7 @@ See [token setup, rotation and revocation](docs/authentication.md).
 Save this as `app.mjs` and run `node app.mjs`, or use it in your TypeScript application.
 
 ```typescript
-import { Client } from "@originchain/sdk";
+import { Client } from "originchaindb";
 
 const db = Client.fromEnv();
 const result = await db.sql.run("SELECT $1 AS value", [7]);
@@ -265,7 +267,7 @@ your application can safely reconcile or repeat it.
 ## Handling errors
 
 ```typescript
-import { ApiError, BatchError } from "@originchain/sdk";
+import { ApiError, BatchError } from "originchaindb";
 
 try {
   const result = await db.sql.run("SELECT $1 AS value", [7]);
