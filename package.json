@@ -3,7 +3,7 @@
   "version": "1.0.0-rc.1",
   "description": "Official OriginChainDB TypeScript and JavaScript SDK for SQL, vector search, full-text search, and graph queries.",
   "license": "MIT",
-  "author": "Silicoyn Technologies <support@originchain.ai>",
+  "author": "Silicoyn Technologies <support@originchaindb.com>",
   "homepage": "https://originchaindb.com/docs/sdk/",
   "repository": {
     "type": "git",
