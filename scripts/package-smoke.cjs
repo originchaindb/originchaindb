@@ -95,6 +95,6 @@ async function check(sdk, format) {
   console.log(`${format}: installed package SQL metadata, value preservation, bulk DELETE, query metrics and OC_URL/OC_TOKEN passed`);
 }
 (async () => {
-  await check(require("@originchain/sdk"), "CommonJS");
-  await check(await import("@originchain/sdk"), "ESM");
+  await check(require("originchaindb"), "CommonJS");
+  await check(await import("originchaindb"), "ESM");
 })().catch(error => { console.error(error); process.exitCode = 1; });

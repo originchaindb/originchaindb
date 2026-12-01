@@ -52,7 +52,7 @@ try {
     assert.equal(request.method, method); assert.equal(request.url, url); assert.deepEqual(request.body, body);
     assert.equal(request.headers.authorization, 'Bearer fixture-token');
     assert.equal(request.headers['x-oc-db-user'], undefined); assert.equal(request.headers['x-oc-db-key'], undefined);
-    assert.doesNotMatch(result.stderr, /@originchain\/sdk:/, 'OC_URL and OC_TOKEN must not warn');
+    assert.doesNotMatch(result.stderr, /originchaindb:/, 'OC_URL and OC_TOKEN must not warn');
   }
   const tenantless = await run('sql', { OC_URL: `${origin}/v1` }); assert.equal(tenantless.code, 0, tenantless.stderr);
   assert.equal(requests.at(-1).url, '/v1/sql'); assert.deepEqual(requests.at(-1).body, expected[0][3]);

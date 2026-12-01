@@ -12,7 +12,7 @@ from urllib.request import urlopen
 from release_gate import validate
 from verify_release_artifact import verify
 
-REGISTRY = "https://registry.npmjs.org/@originchain%2fsdk"
+REGISTRY = "https://registry.npmjs.org/originchaindb"
 
 
 def publish_command(archive, dist_tag, dry_run=False):
@@ -34,7 +34,7 @@ def read_json(url):
 
 def registry_hash(metadata):
     url = metadata["dist"]["tarball"]
-    if not url.startswith("https://registry.npmjs.org/@originchain/sdk/-/"):
+    if not url.startswith("https://registry.npmjs.org/originchaindb/-/"):
         raise ValueError("Unexpected registry tarball location")
     with urlopen(url, timeout=30) as response:
         return hashlib.sha256(response.read()).hexdigest()
@@ -43,7 +43,7 @@ def registry_hash(metadata):
 def check_existing(metadata, digest, version):
     if metadata is None:
         return False
-    if metadata.get("name") != "@originchain/sdk" or metadata.get("version") != version:
+    if metadata.get("name") != "originchaindb" or metadata.get("version") != version:
         raise ValueError("Registry package metadata mismatch")
     if registry_hash(metadata) != digest:
         raise ValueError("Version already exists with different bytes; refusing to continue")

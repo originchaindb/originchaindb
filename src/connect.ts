@@ -59,7 +59,7 @@ function warnOnce(key: string, message: string): void {
   if (warned.has(key)) return;
   warned.add(key);
   const c = (globalThis as { console?: { warn?: (...args: unknown[]) => void } }).console;
-  c?.warn?.(`@originchain/sdk: ${message}`);
+  c?.warn?.(`originchaindb: ${message}`);
 }
 
 /** @internal Test hook: forget which one-time warnings were already shown. */

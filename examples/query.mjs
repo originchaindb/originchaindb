@@ -1,4 +1,4 @@
-import { OriginChainClient } from '@originchain/sdk';
+import { OriginChainClient } from 'originchaindb';
 
 const operation = process.argv[2];
 if (!operation || operation === '--help') {

@@ -11,7 +11,7 @@ def validate(version, package, ref, repository, tag_exists):
         raise ValueError("Version must be X.Y.Z or X.Y.Z-rc.N")
     if ref != "refs/heads/main" or repository != "originchaindb/originchaindb":
         raise ValueError("Releases must run from the canonical repository's main branch")
-    if package.get("name") != "@originchain/sdk" or package.get("version") != version:
+    if package.get("name") != "originchaindb" or package.get("version") != version:
         raise ValueError("Requested package/version does not match SDK metadata")
     if package.get("repository", {}).get("url") != "git+https://github.com/originchaindb/originchaindb.git":
         raise ValueError("Repository metadata must match the trusted publisher")

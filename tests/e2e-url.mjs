@@ -11,7 +11,7 @@
 // OC_REQUIRE_LIVE=1, which makes a missing value a failure; the release sets
 // it, so a release cannot pass until both repository secrets exist. Neither
 // value is ever printed.
-import * as sdk from "@originchain/sdk";
+import * as sdk from "originchaindb";
 
 const C = sdk.OriginChainClient || sdk.default;
 const NAMES = ["OC_URL", "OC_TOKEN"];

@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const [source, archive, output] = process.argv.slice(2);
-const installed = path.dirname(path.dirname(require.resolve("@originchain/sdk")));
+const installed = path.dirname(path.dirname(require.resolve("originchaindb")));
 const files = [];
 function walk(directory, prefix = "") {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {

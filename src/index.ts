@@ -1,4 +1,4 @@
-// Public surface of `@originchain/sdk`.
+// Public surface of `originchaindb`.
 //
 // Two clients:
 //   * `OriginChainClient`      - talks to one database: HTTPS to OC_URL with
