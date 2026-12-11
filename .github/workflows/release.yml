@@ -166,6 +166,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          npm publish "dist/originchaindb-$VERSION.tgz" \
+          # "./" makes npm read a file path: a bare "dist/<file>.tgz" is taken as a
+          # GitHub owner/repository and fails with a git error.
+          npm publish "./dist/originchaindb-$VERSION.tgz" \
             --registry https://registry.npmjs.org/ \
             --access public --tag next --ignore-scripts
