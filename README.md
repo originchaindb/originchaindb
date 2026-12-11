@@ -8,11 +8,11 @@ for these operations, with native TypeScript and JavaScript types and convention
 
 **Requirements:** Node.js 18+ at runtime; Node.js 24+ to build this checkout; modern browsers. **Package:** `originchaindb`.
 
-> This README describes the **1.0.0-rc.1 source candidate**. It has not been
-> published to package registries. Follow the source installation below. The
+> **1.0.0** is published on npm as
+> [`originchaindb`](https://www.npmjs.com/package/originchaindb/v/1.0.0). The
 > `originchaindb` 0.1.x releases on npm are an older generated client with a
 > different API, and the npm package `@originchain/sdk` is the previous name of
-> this SDK; neither matches this README.
+> this SDK and is no longer updated; neither matches this README.
 
 [Install](#installation) | [Connect](#connect-and-run-your-first-query) |
 [Examples](#product-catalog-example) | [Results](#understanding-sql-results) |
@@ -20,26 +20,19 @@ for these operations, with native TypeScript and JavaScript types and convention
 
 ## Installation
 
-Build the package using Node.js 24+:
+Install from npm:
 
 ```sh
-git clone https://github.com/originchaindb/originchaindb.git
-cd originchaindb
-npm ci
-npm run build
-npm pack --ignore-scripts
+npm install originchaindb
 ```
 
-From your application directory, install the resulting tarball. Replace the path:
-
-```sh
-npm install /absolute/path/to/originchaindb/originchaindb-1.0.0-rc.1.tgz
-```
+Moving from `@originchain/sdk`? Change imports and `require` calls to
+`originchaindb`, then follow the [migration guide](docs/migration-v1.md).
 
 The package includes TypeScript declarations and both ESM and CommonJS exports.
 For CommonJS, use `const { Client } = require("originchaindb")`.
 
-Pin a reviewed source commit in your application or build process. See the
+Pin the exact version in your application's dependencies. See the
 [changelog](CHANGELOG.md) before updating.
 
 ## Connect and run your first query
