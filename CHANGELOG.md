@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-rc.1 — unreleased
+## 1.0.0 — 2026-12-11
 
 - The npm package is now `originchaindb` (it was `@originchain/sdk`). Change
   imports and `require` calls from `@originchain/sdk` to `originchaindb`.
@@ -22,4 +22,4 @@
 - Fresh application installation checks and signed CI artifact provenance.
 - Complete bulk/read/resume example and detailed recovery guidance.
 
-This candidate has not been published to package registries.
+Published on npm as `originchaindb` 1.0.0. The `@originchain/sdk` package is no longer updated.
