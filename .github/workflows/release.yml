@@ -171,3 +171,9 @@ jobs:
           npm publish "./dist/originchaindb-$VERSION.tgz" \
             --registry https://registry.npmjs.org/ \
             --access public --tag next --ignore-scripts
+      - name: Show why npm trusted publishing was refused
+        if: failure()
+        run: |
+          # npm reports a failed OIDC token exchange only at verbose level, so the
+          # publish step shows a bare 404. Its debug log keeps the registry's reason.
+          grep -h -i -E "oidc|trusted publish" ~/.npm/_logs/*-debug-0.log || true
