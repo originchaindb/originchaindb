@@ -97,7 +97,7 @@ function firstWord(sql: string): string {
     return found;
   };
   for (;;) {
-    next(/[\s(]*/y);
+    next(/[\s(;\u200b]*/y);
     if (sql.startsWith("--", at)) {
       if (next(/\n/g) === undefined) return "";
     } else if (sql.startsWith("/*", at)) {
@@ -139,7 +139,7 @@ export function notSelect(method: string, raw: Record<string, unknown>): string 
   const kinds = replyKinds(raw);
   const outcome = kinds.includes("tx")
     ? "The server has already run it: check what was committed before sending it again."
-    : kinds.every(kind => READ_KINDS.has(kind)) ? "It wrote nothing." : "The statement WAS applied: do not retry it.";
+    : kinds.length > 0 && kinds.every(kind => READ_KINDS.has(kind)) ? "It wrote nothing." : "The statement WAS applied: do not retry it.";
   return `${message}${outcome} Use sql.run for this statement.`;
 }
 

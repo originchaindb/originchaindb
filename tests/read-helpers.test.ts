@@ -60,6 +60,9 @@ const WRITES: Array<[string, string]> = [
   ["INSERT INTO demo.items VALUES (1) RETURNING id", "INSERT"],
   ["INSERT INTO demo.items VALUES (1); SELECT 1", "INSERT"],
   [" \r\n\t-- SELECT\n/* a /* nested */ b */ ( INSERT INTO demo.items VALUES (1))", "INSERT"],
+  [";INSERT INTO demo.items VALUES (1)", "INSERT"],
+  ["\ufeffINSERT INTO demo.items VALUES (1)", "INSERT"],
+  ["\u200bDELETE FROM demo.items WHERE id = 1", "DELETE"],
 ];
 
 const READS = [
@@ -77,7 +80,7 @@ const READS = [
   "-- INSERT\nSELECT 1",
   "/* a /* b */ INSERT */ SELECT 1",
   // An unclosed comment has no first word; the server answers it.
-  "/* not closed INSERT",
+  "/* not closed\nINSERT INTO demo.items VALUES (1)",
   "-- INSERT",
 ];
 
@@ -110,6 +113,9 @@ describe.each<Method>(["sql.query", "sqlOne"])("%s", (method) => {
   it.each([
     ["WITH x AS (SELECT 1 AS n) INSERT INTO demo.items SELECT n FROM x", INSERTED],
     ["SELECT 1; INSERT INTO demo.items VALUES (1)", { kind: "batch", results: [SELECTED, INSERTED] }],
+    // A batch reply that names no statement kind is not proof that nothing was written.
+    ["SELECT 1; INSERT INTO demo.items VALUES (1)", { kind: "batch" }],
+    ["SELECT 1; INSERT INTO demo.items VALUES (1)", { kind: "batch", results: [] }],
   ] as const)("reports a write the server applied as applied: %j", async (statement, reply) => {
     const { client, sent } = replying(reply);
     const error = await failure(read(client, method, statement));
