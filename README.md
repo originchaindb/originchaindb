@@ -129,7 +129,8 @@ Treat its response as a batch report, not as a promise of transaction atomicity.
 ### Query with SQL
 
 Use `sql.run` (with the language's casing) for a complete statement result.
-`execute` is an alias; `query` is intended for SELECT results.
+`execute` is an alias. `query` and `db.sqlOne` are for reads: they refuse a
+statement that starts with a write, such as INSERT, before sending it.
 
 ```typescript
 const result = await db.sql.run(
@@ -169,6 +170,10 @@ await db.fts.index(schema, "description", "p1", "A small blue widget");
 const matches = await db.fts.search(schema, "description", "blue widget", { k: 5 });
 for (const hit of matches.hits) console.log(hit.doc_id, hit.score);
 ```
+
+Highlights and facets come from text that is also stored through the document
+endpoint: `POST $OC_URL/fts/<table>/<field>/doc` with `doc_id`, `text` and `facets`.
+This SDK has no call for it. It does not replace `fts.index`: a document needs both.
 
 The result contains `hits`, optional `facets`, and the original response.
 Hits have a document ID and score; unranked modes use zero for the score.
@@ -226,13 +231,25 @@ Write counts use safe `number | undefined`; `undefined` means the server did not
 a count. Empty rows are not evidence of a failed statement: a write may return
 only counts. Conversely, a malformed response is an error, not an empty success.
 
+A table column whose value is NULL is left out of the row, so `row.age` is
+`undefined`, not `null`. `columns` still lists it.
+
 Numeric and temporal **strings** remain strings. Convert them deliberately in
 your application when you know the column type. Unsupported write-count ranges
 raise a protocol error instead of silently rounding.
 
-Multi-statement batches can partially succeed. A failed batch exposes the
-available statement results through its error. Do not assume batches are atomic
-or replay an entire batch without checking which statements completed.
+Pass a `BigInt` to bind an integer beyond `Number.MAX_SAFE_INTEGER`, for example
+`[BigInt(row.big)]` for a BIGINT value that was read as a string. It is sent with its
+exact digits and must fit in 64 bits. A BIGINT column refuses the plain string; write
+`$1::bigint` to bind one.
+
+A failed multi-statement batch throws `BatchError`, and its message carries the
+server's reason. Check `error.rolledBack` before retrying. `true` means the server
+undid the batch: `error.result.results` then shows what each statement did while it
+ran, not what was kept. `undefined` means the server did not say, as for a batch that
+opens its own `BEGIN`. A schema change or `COMMIT` inside the batch stays applied
+even after a rollback; `error.result.raw.committed_through`, when present, is the
+number of the last statement that was kept.
 
 ## Timeouts and client lifetime
 
@@ -267,7 +284,7 @@ try {
   console.log(result.rows);
 } catch (error) {
   if (error instanceof BatchError) {
-    console.error("Partial batch:", error.result.results.length);
+    console.error(error.message, "rolled back:", error.rolledBack);
   } else if (error instanceof ApiError) {
     console.error("HTTP status:", error.status, "request ID:", error.requestId);
   } else {
@@ -276,7 +293,8 @@ try {
 }
 ```
 
-`ProtocolError` is an `ApiError` for malformed responses. Cancellation and local
+`ProtocolError` is an `ApiError` for malformed responses, and for a statement that
+`sql.query` cannot answer with rows. Cancellation and local
 configuration failures should be handled separately from HTTP errors.
 
 | Symptom | What to check |
