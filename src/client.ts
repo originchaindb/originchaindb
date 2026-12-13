@@ -1,4 +1,4 @@
-import { createSqlApi, type SqlApi } from "./sql.js";
+import { createSqlApi, encodeSql, notSelect, writeRefusal, type SqlApi } from "./sql.js";
 import { abortable, CredentialError, observe, operation, type RequestEvent, type TokenProvider } from "./integration.js";
 import { parse, isSafeNumber } from "lossless-json";
 import { Rows, Schemas, Vector, Fts, segment } from "./resources.js";
@@ -609,11 +609,9 @@ export class OriginChainClient {
    * SELECT metadata is optional. Cell values retain their JSON representation,
    * including numeric and temporal strings; no Date or Number conversion occurs. */
   private runSqlRaw(query: string, params?: unknown[], options: RequestOptions = {}): Promise<SqlResp> {
-    const body: { sql: string; params?: unknown[] } = { sql: query };
-    if (params !== undefined) body.params = params;
     return this._request<SqlResp>(this._door(`/sql`), {
       method: "POST",
-      body: JSON.stringify(body),
+      body: encodeSql(query, params),
       signal: options.signal,
       retrySafe: options.retrySafe,
       headers: options.idempotencyKey !== undefined
@@ -623,19 +621,21 @@ export class OriginChainClient {
 
   /** Convenience: run a SELECT and return the first row, or `null`. Raises
    * `ApiError` if the statement isn't a SELECT - there's no "first" of an
-   * INSERT or DELETE result. */
+   * INSERT or DELETE result. A statement that starts with a write is refused
+   * before it is sent (status 400, `validation_failed`): use `sql.run`. Any
+   * other reply that is not a SELECT was run by the server, so its error has
+   * status 200 and code `not_select`, and says whether it wrote. */
   async sqlOne(
     query: string,
     params?: unknown[],
     options: RequestOptions = {},
   ): Promise<Record<string, unknown> | null> {
+    const refusal = writeRefusal("sqlOne", query);
+    if (refusal) throw new ApiError(400, "validation_failed", refusal);
     const resp = await this.sql(query, params, options);
     if (resp.kind !== "select") {
-      throw new ApiError(
-        400,
-        "validation_failed",
-        `sqlOne expected SELECT, got ${resp.kind}`,
-      );
+      // The server answered 200 and ran the statement: this is not a 400.
+      throw new ApiError(200, "not_select", notSelect("sqlOne", resp));
     }
     const sel = resp as SqlSelect;
     if (!sel.rows.length) return null;

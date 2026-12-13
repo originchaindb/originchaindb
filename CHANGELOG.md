@@ -8,6 +8,12 @@
 - Connect using `OC_URL` and `OC_TOKEN`.
 - Consistent SQL, schema, row, vector, full-text and graph namespaces.
 - Complete SQL results and explicit partial-batch errors.
+- `sql.query` and `sqlOne` refuse a statement that starts with a write, such as
+  INSERT, before sending it. When a write still reaches the server, for example
+  `SELECT 1; INSERT ...`, the error says that it was applied and must not be retried.
+- A failed batch's error message carries the server's reason, and
+  `BatchError.rolledBack` says whether the server undid the batch.
+- `BigInt` SQL parameters that fit in 64 bits are sent with their exact digits.
 - Encoded resource paths, no automatic write retries, and no redirect following.
 - Shared HTTP conformance tests and source-only CI.
 

@@ -19,7 +19,8 @@ strings. Vector hits expose `id`, `score`, `metadata`, and `raw`. Full-text resu
 expose `hits`, `facets`, and `raw`.
 
 Catch `ApiError`; inspect `status` and `requestId`. `BatchError.result` contains
-the partial SQL result. `ProtocolError` identifies malformed responses.
+the partial SQL result, and `BatchError.rolledBack` says whether the server undid the
+batch. `ProtocolError` identifies malformed responses.
 
 Use `Client.fromEnv({ timeoutMs: 10000 })` to change the deadline. All database
 operations return promises. In browsers, supply the URL and token explicitly;
