@@ -9,6 +9,7 @@ import {
   OriginChainAdminClient,
   OriginChainClient,
   type FetchLike,
+  type SnapshotView,
 } from "../src/index.js";
 
 const BASE = "https://tnt-test.ap-south-1.db.originchain.ai";
@@ -330,5 +331,30 @@ describe("OriginChainAdminClient auth", () => {
       email: "a@b.c",
       code: "123456",
     });
+  });
+});
+
+describe("OriginChainAdminClient instances", () => {
+  const ADMIN = "https://api.originchain.ai";
+
+  it("snapshots GETs /v1/instances/:id/snapshots and identifies each snapshot by id", async () => {
+    const snapshot: SnapshotView = {
+      id: "rp-0123456789abcdef",
+      created_at: "2026-12-19T18:05:00Z",
+      size_bytes: 3221225472,
+      status: "COMPLETED",
+      resource_type: "volume",
+    };
+    const { fetch, calls } = mockFetch(200, [snapshot]);
+    const admin = new OriginChainAdminClient({ baseUrl: ADMIN, fetch });
+    const list = await admin.instances.snapshots("inst-1");
+
+    expect(list).toEqual([snapshot]);
+    expect(list[0]!.id).toBe("rp-0123456789abcdef");
+    // @ts-expect-error the server does not send recovery_point_arn; use id.
+    expect(list[0]!.recovery_point_arn).toBeUndefined();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toBe(`${ADMIN}/v1/instances/inst-1/snapshots`);
+    expect(calls[0]!.init.method ?? "GET").toBe("GET");
   });
 });

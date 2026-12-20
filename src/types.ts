@@ -231,11 +231,14 @@ export type AddonEnableResponse = {
 
 // ── Per-instance observability ────────────────────────────────────────────
 
+/** One daily snapshot of a dedicated database's data disk (`GET /v1/instances/:id/snapshots`). */
 export type SnapshotView = {
-  recovery_point_arn: string;
+  /** Opaque and stable for each snapshot, for example `rp-…`. */
+  id: string;
   created_at: string;
   size_bytes: number;
   status: string;
+  /** What was copied: always `"volume"` (the data disk). */
   resource_type: string;
 };
 

@@ -189,7 +189,7 @@
   "SchemaUsage": "{ schema: string; rows: number; bytes: number; segments: number; }",
   "SetupIntent": "{ razorpay_order_id: string; razorpay_key_id: string; amount_cents: number; currency: string; }",
   "ShapeStat": "{ p99_ms: number | null; qps: number | null; enabled: boolean; }",
-  "SnapshotView": "{ recovery_point_arn: string; created_at: string; size_bytes: number; status: string; resource_type: string; }",
+  "SnapshotView": "{ id: string; created_at: string; size_bytes: number; status: string; resource_type: string; }",
   "SqlApi": "interface  ",
   "SqlApi.execute": "required Run",
   "SqlApi.query": "required Run",

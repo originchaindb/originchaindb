@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `SnapshotView` (returned by `instances.snapshots`) has `id`, an opaque and
+  stable identifier such as `rp-0123456789abcdef`, in place of
+  `recovery_point_arn`. The server stopped sending `recovery_point_arn` on
+  2026-12-20, when it also started listing each dedicated database's daily
+  snapshots; before that fix the list came back empty. If your code reads
+  `recovery_point_arn`, read `id` instead. `resource_type` is always
+  `"volume"` (the database's data disk).
+
 ## 1.0.0 — 2026-12-11
 
 - The npm package is now `originchaindb` (it was `@originchain/sdk`). Change
