@@ -93,3 +93,28 @@ export type { VectorHit } from "./vector.js";
 
 export { BatchWriteError } from "./iteration.js";
 export type { BatchResult, BatchOptions, RowPage, PageOptions } from "./iteration.js";
+
+export { Cdc } from "./cdc.js";
+export type {
+  CdcAckSlotOptions,
+  CdcChangesOptions,
+  CdcCheckpointMeta,
+  CdcCreateSlotOptions,
+  CdcDdlPayload,
+  CdcDeleteSlotResponse,
+  CdcEvent,
+  CdcFilterConfig,
+  CdcFulltextPayload,
+  CdcGraphPayload,
+  CdcModel,
+  CdcOp,
+  CdcPayload,
+  CdcPollBatch,
+  CdcSlotStatus,
+  CdcSnapshotOptions,
+  CdcSnapshotPage,
+  CdcSnapshotWatermark,
+  CdcSqlPayload,
+  CdcStreamOptions,
+  CdcVectorPayload,
+} from "./cdc.js";

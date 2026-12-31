@@ -2,6 +2,7 @@ import { createSqlApi, encodeSql, notSelect, writeRefusal, type SqlApi } from ".
 import { abortable, CredentialError, observe, operation, type RequestEvent, type TokenProvider } from "./integration.js";
 import { parse, isSafeNumber } from "lossless-json";
 import { Rows, Schemas, Vector, Fts, segment } from "./resources.js";
+import { Cdc } from "./cdc.js";
 // OriginChain TypeScript client.
 //
 // Two classes:
@@ -259,6 +260,7 @@ export class OriginChainClient {
   readonly schemas: Schemas;
   readonly vector: Vector;
   readonly fts: Fts;
+  readonly cdc: Cdc;
   /** The database's address with any trailing slash removed. Every database
    * call appends its door path to it, for example `<url>/sql`. With the
    * deprecated `baseUrl` option it is `<baseUrl>/v1/tenants/<tenantId>`. */
@@ -380,6 +382,7 @@ export class OriginChainClient {
     this.schemas = new Schemas(this);
     this.vector = new Vector(this);
     this.fts = new Fts(this);
+    this.cdc = new Cdc(this);
     this.graph = new GraphMethods(this);
     this.diagnostics = opts.diagnostics
       ? new DiagnosticsQueue((batch) => this.sendDiagnostics(batch))
@@ -548,6 +551,117 @@ export class OriginChainClient {
       const door = this.legacyPrefix && path.startsWith(this.legacyPrefix) ? path.slice(this.legacyPrefix.length) : path;
       observe(this.onRequest, { method, operation: operation(door), durationMs: now() - requestStarted,
         status: observedStatus, requestId: observedId, errorKind });
+    }
+  }
+
+  /** @internal Open a long-lived streaming HTTP response (such as `text/event-stream`)
+   * without buffering the response body in memory. Enforces the configured
+   * connection timeout until headers arrive, then keeps caller cancellation
+   * wired until `close()` is called. */
+  async _openStream(
+    path: string,
+    init: RequestInit = {},
+  ): Promise<{ response: Response; close: () => void }> {
+    const requestStarted = now();
+    let observedStatus: number | undefined;
+    let observedId: string | undefined;
+    let errorKind: string | undefined;
+    const headers = requestHeaders({
+      ...this.identityHeaders,
+      authorization: `Bearer ${this.bearer}`,
+      accept: "text/event-stream",
+    }, init.headers);
+    const method = (init.method ?? "GET").toUpperCase();
+    const supplied = headers["x-oc-logical-request-id"];
+    const logicalRequestId =
+      supplied && UUID_RE.test(supplied) ? supplied.toLowerCase() : newIdempotencyKey();
+    if (!inBrowser()) {
+      headers["x-oc-logical-request-id"] ??= logicalRequestId;
+      headers["x-oc-attempt"] ??= "1";
+    }
+    const controller = new AbortController();
+    let timedOut = false;
+    const onCallerAbort = () => controller.abort(init.signal?.reason);
+    if (init.signal?.aborted) onCallerAbort();
+    else init.signal?.addEventListener("abort", onCallerAbort, { once: true });
+    const connectTimer = controller.signal.aborted
+      ? undefined
+      : setTimeout(() => {
+          if (!controller.signal.aborted) {
+            timedOut = true;
+            controller.abort();
+          }
+        }, this.timeoutMs);
+    const close = () => {
+      clearTimeout(connectTimer);
+      init.signal?.removeEventListener("abort", onCallerAbort);
+      if (!controller.signal.aborted) controller.abort();
+    };
+    const door =
+      this.legacyPrefix && path.startsWith(this.legacyPrefix)
+        ? path.slice(this.legacyPrefix.length)
+        : path;
+    try {
+      if (this.tokenProvider) {
+        headers.authorization = `Bearer ${await this.resolveToken(controller.signal)}`;
+      }
+      controller.signal.throwIfAborted();
+      const res = await this.fetch(joinUrl(this.root, path), {
+        ...init,
+        method,
+        redirect: this.identityHeaders["x-oc-db-user"] ? "error" : "manual",
+        headers: { ...headers },
+        signal: controller.signal,
+      });
+      // Connection headers arrived — clear the connect deadline so the SSE
+      // stream can stay open indefinitely while remaining bound to `init.signal`!
+      clearTimeout(connectTimer);
+      observedStatus = res.status;
+      observedId = res.headers.get("x-oc-request-id") ?? undefined;
+      const requestId = engineRequestId(res.headers.get("x-oc-request-id"));
+      if (!res.ok) {
+        const body = await readBody(res);
+        try {
+          raiseFor(res.status, body);
+        } catch (err) {
+          if (err instanceof ApiError) {
+            err.requestId = requestId;
+            err.retryAfter = res.headers.get("retry-after") ?? undefined;
+            err.logicalRequestId = logicalRequestId;
+          }
+          throw err;
+        }
+      }
+      observe(this.onRequest, {
+        method,
+        operation: operation(door),
+        durationMs: now() - requestStarted,
+        status: observedStatus,
+        requestId: observedId,
+      });
+      return { response: res, close };
+    } catch (error) {
+      close();
+      errorKind = controller.signal.aborted
+        ? timedOut
+          ? "timeout"
+          : "canceled"
+        : error instanceof CredentialError
+          ? "credential"
+          : error instanceof ApiError
+            ? ({ 401: "authentication", 403: "permission", 429: "rate_limit" }[error.status] ?? "http")
+            : error instanceof SyntaxError
+              ? "protocol"
+              : "transport";
+      observe(this.onRequest, {
+        method,
+        operation: operation(door),
+        durationMs: now() - requestStarted,
+        status: observedStatus,
+        requestId: observedId,
+        errorKind,
+      });
+      throw error;
     }
   }
 
