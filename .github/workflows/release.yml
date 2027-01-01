@@ -26,9 +26,17 @@ on:
         required: true
         type: string
       version:
-        description: "Expected package version, e.g. 1.0.0-rc.1"
+        description: "Expected package version, e.g. 1.0.0"
         required: true
         type: string
+      dist_tag:
+        description: "npm dist-tag to publish under (next or latest)"
+        required: false
+        default: "next"
+        type: choice
+        options:
+          - next
+          - latest
 
 permissions:
   contents: read
@@ -161,16 +169,18 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       - name: Use an npm version that supports trusted publishing
         run: npm install -g npm@^11.5.1
-      - name: Publish the verified tarball under the next tag
+      - name: Publish the verified tarball under the chosen dist-tag
         env:
           VERSION: ${{ inputs.version }}
+          DIST_TAG: ${{ inputs.dist_tag || 'next' }}
         run: |
           set -euo pipefail
+          [[ "$DIST_TAG" == "next" || "$DIST_TAG" == "latest" ]] || { echo "dist_tag must be next or latest"; exit 1; }
           # "./" makes npm read a file path: a bare "dist/<file>.tgz" is taken as a
           # GitHub owner/repository and fails with a git error.
           npm publish "./dist/originchaindb-$VERSION.tgz" \
             --registry https://registry.npmjs.org/ \
-            --access public --tag next --ignore-scripts
+            --access public --tag "$DIST_TAG" --ignore-scripts
       - name: Show why npm trusted publishing was refused
         if: failure()
         run: |
