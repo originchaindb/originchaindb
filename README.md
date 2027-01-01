@@ -353,6 +353,13 @@ The contract runner requires Python 3.10+ for testing only and uses a local
 fixture; it does not require database credentials. Application runtime
 requirements are listed at the top. Live examples use your selected database.
 
+## Architecture guides and interactive simulators
+
+- [Guides and interactive architecture simulators](https://blogs.originchaindb.com/guides-and-simulators/) — complete engineering index on the OriginChainDB Journal.
+- [Architecting hybrid RAG: combining BM25, HNSW vectors, SQL filters and Cypher graphs](https://blogs.originchaindb.com/hybrid-bm25-vector-sql-and-graph-rag-architecture/) — Reciprocal Rank Fusion and pre-filtered retrieval patterns.
+- [Interactive simulator: four stitched databases vs. one unified multimodal engine](https://blogs.originchaindb.com/four-databases-vs-unified-multimodal-simulator/) — visual top-K recall and sync-drift calculator.
+- [Zero-signup Browser Playground](https://originchaindb.com/playground/?preset=replace-4-dbs&src=github-ts-sdk) — run SQL, vector, full-text, and OpenCypher queries with TypeScript SDK export.
+
 Read [Contributing](CONTRIBUTING.md) before sending a change. Report bugs through
 [GitHub issues](https://github.com/originchaindb/originchaindb/issues); report security concerns
 privately as described in [Security](SECURITY.md). See [LICENSE](LICENSE) for MIT terms.
